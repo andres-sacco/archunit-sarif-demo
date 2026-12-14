@@ -1,0 +1,7 @@
+{
+  "external": {
+    "sources": [
+      { "id": "archunit", "format": "sarif", "file": "target/archunit.sarif", "manifest": "target/archunit.manifest.json" }
+    ]
+  }
+}

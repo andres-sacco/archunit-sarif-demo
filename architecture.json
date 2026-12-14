@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Shop demo — layered service",
+    "subtitle": "ArchUnit findings imported as SARIF",
+    "output": "shop-demo.architecture.html",
+    "repository": {
+      "url": "https://github.com/andres-sacco/archunit-sarif-demo",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "d583503549fb81a0b1ca08bfafb3d2a6d50b5249"
+    }
+  },
+  "components": [
+    {
+      "id": "controller",
+      "type": "frontend",
+      "label": "Controller",
+      "sublabel": "HTTP layer",
+      "pos": [
+        40,
+        200
+      ],
+      "size": [
+        140,
+        60
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/com/example/shop/controller"
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "type": "backend",
+      "label": "Service",
+      "sublabel": "business rules",
+      "pos": [
+        280,
+        200
+      ],
+      "size": [
+        140,
+        60
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/com/example/shop/service"
+        }
+      ]
+    },
+    {
+      "id": "repository",
+      "type": "database",
+      "label": "Repository",
+      "sublabel": "persistence",
+      "pos": [
+        520,
+        120
+      ],
+      "size": [
+        140,
+        60
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/com/example/shop/repository"
+        }
+      ]
+    },
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Payment client",
+      "sublabel": "external API",
+      "pos": [
+        520,
+        280
+      ],
+      "size": [
+        140,
+        60
+      ],
+      "sources": [
+        {
+          "path": "src/main/java/com/example/shop/client"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "controller-service",
+      "from": "controller",
+      "to": "service",
+      "label": "calls"
+    },
+    {
+      "id": "service-repository",
+      "from": "service",
+      "to": "repository",
+      "label": "reads"
+    },
+    {
+      "id": "service-client",
+      "from": "service",
+      "to": "client",
+      "label": "charges"
+    }
+  ]
+}
