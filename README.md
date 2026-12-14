@@ -10,6 +10,7 @@ external diagnostics. No change to Archify is needed: it uses Archify's existing
 |---|---|---|
 | rule (`getDescription()` + an id you choose, e.g. `LAYER-01`) | `tool.driver.rules[]`, `result.ruleId` | kept as `external.ruleId` and shown on the finding |
 | violation (`EvaluationResult.handleViolations` → `Dependency` / `JavaAccess` / `JavaClass`, `SourceCodeLocation`) | primary location (file + line); target class as a `relatedLocation` | source excerpt at that line; related file listed |
+| violation message (`Method <com.example…OrderController.get(java.lang.String)> calls method <…> in (OrderController.java:14)`) | `message.text`: the rule id and one sentence without packages, angle brackets or the source suffix (`LAYER-01: Method OrderController.get(String) calls method OrderRepository.findById(String)`); the original in `properties.archunitMessage` | shown as the finding title |
 | violation frozen by `FreezingArchRule` | `suppressions: [{kind: "external"}]` | counted as suppressed, not as an open finding |
 | source files of the imported classes, hashed at test time | manifest: `scope.files`, raw-byte SHA-256, `toolVersion`, `configDigest`, `command` | `binding: "verified"`, `coverage.complete: true`; `changed` once a file is edited |
 
@@ -19,7 +20,7 @@ Field-type violations have no line number in ArchUnit (it reports line 0), so th
 
 - `src/main/java/com/example/shop`: a small layered project with intentional violations. The controller uses the
   repository and the payment client directly, and `PriceCalculator` doesn't end in `Service`.
-- `src/test/java/.../SarifReport.java`: the converter.
+- `src/test/java/.../SarifReport.java`: the converter. `SarifReportTest.java` covers the finding titles.
 - `src/test/java/.../ArchitectureSarifTest.java`: three rules (`LAYER-01`, `CLIENT-01`, and `NAMING-01`, which is
   frozen), wired to the converter.
 - `analysis.config.json`: the SARIF source for Archify. `architecture.json`: an Archify architecture diagram that maps

@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Prototype: evaluates ArchUnit rules and writes a SARIF 2.1.0 log.
@@ -102,6 +103,26 @@ final class SarifReport {
         return null;
     }
 
+    private static final Pattern PACKAGE_PREFIX = Pattern.compile("\\b(?:[a-z_][\\w$]*\\.)+(?=[A-Z])");
+    private static final Pattern SOURCE_SUFFIX = Pattern.compile("\\s+in \\([^()]*\\.java:\\d+\\)$");
+
+    /**
+     * One readable sentence for the finding title: the rule id and ArchUnit's message without packages, angle brackets
+     * or the trailing "in (File.java:N)", which the SARIF location already carries. For example
+     * {@code Method <com.example.shop.controller.OrderController.get(java.lang.String)> calls method <...>
+     * in (OrderController.java:14)} becomes {@code LAYER-01: Method OrderController.get(String) calls method ...}.
+     * The original message is kept in the result's {@code properties.archunitMessage}.
+     */
+    static String summary(String ruleId, String message) {
+        String text = message.lines().findFirst().orElse("").strip();
+        text = SOURCE_SUFFIX.matcher(text).replaceAll("");
+        text = PACKAGE_PREFIX.matcher(text).replaceAll("");
+        text = text.replace(".<init>", "").replace(".<clinit>", " static initializer");
+        // Only the brackets ArchUnit puts around a whole symbol, so generic types such as List<String> survive.
+        text = text.replaceAll("(^|\\s)<(.+?)>(?=\\s|$)", "$1$2");
+        return ruleId + ": " + text;
+    }
+
     void write(Path out) throws IOException {
         StringBuilder json = new StringBuilder();
         json.append("{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n");
@@ -118,7 +139,9 @@ final class SarifReport {
             Result result = results.get(i);
             json.append(i == 0 ? "\n" : ",\n").append("      {\"ruleId\": ").append(str(result.ruleId()))
                 .append(", \"ruleIndex\": ").append(ruleIndex(result.ruleId()))
-                .append(", \"level\": \"error\", \"message\": {\"text\": ").append(str(result.message())).append("}");
+                .append(", \"level\": \"error\", \"message\": {\"text\": ")
+                .append(str(summary(result.ruleId(), result.message()))).append("}")
+                .append(", \"properties\": {\"archunitMessage\": ").append(str(result.message())).append("}");
             if (result.primary() != null) {
                 json.append(", \"locations\": [").append(location(result.primary(), null)).append("]");
             }
